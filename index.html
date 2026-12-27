@@ -80,7 +80,7 @@ body.lefty #joy{left:auto;right:calc(18px + env(safe-area-inset-right))}body.lef
  <div class="in">
   <div class="sub">仙台・向山　MUKAIYAMA STUDENT COURT</div>
   <h1>降りられない二階</h1>
-  <div class="lead">曲がっても、曲がっても、同じ廊下。<br>六回見回るまで、朝は来ない。</div>
+  <div class="lead">曲がっても、曲がっても、同じ廊下。<br>七回見回るまで、朝は来ない。</div>
   <button class="mbtn" id="bStart">はじめる</button>
   <button class="mbtn dim" id="bNote">異変ノート</button>
   <button class="mbtn dim" id="bSet">操作の設定</button>
@@ -95,8 +95,8 @@ body.lefty #joy{left:auto;right:calc(18px + env(safe-area-inset-right))}body.lef
    <li>廊下を歩いて、いつもと<b>違うところ</b>がないか見る。</li>
    <li>違うところがあったら、すぐに<b>引き返す</b>。</li>
    <li>何もなければ、そのまま<b>奥の角を曲がる</b>。</li>
-   <li>正しく見回れたら、壁の時計が<b>一時間</b>進む。間違えると、<b>〇時</b>に戻る。</li>
-   <li>六回見回って<b>午前六時</b>になれば、朝が来る。奥に<b>下りの階段</b>が現れる。</li>
+   <li>正しく見回れたら、壁の時計が<b>一時間</b>進む。間違えると、<b>二十三時</b>に戻る。</li>
+   <li>七回見回って<b>朝の六時</b>になれば、朝が来る。奥に<b>下りの階段</b>が現れる。</li>
    <li>六時の前に階段が見えても、<b>降りてはいけない</b>。</li>
    <li>208号室の子とすれ違っても、<b>話しかけない</b>こと。</li>
   </ol>
@@ -445,7 +445,8 @@ function plateTex(num, name, wrong) {
 }
 /* 見回り記録表：正の字で数える */
 /* ---- 巡回の記録：パタパタ時計とタイムカード ---- */
-const GOAL = 6, HRS = ['〇', '一', '二', '三', '四', '五', '六'];
+/* 二十三時から朝の六時まで、一時間ごとに七回 */
+const GOAL = 7, HRS = ['二十三', '〇', '一', '二', '三', '四', '五', '六'], HN = k => (23 + k) % 24;
 function drawCard(g, w, h, n, o = {}) {
   const R = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5; return v - Math.floor(v) }; g.save(); g.clearRect(0, 0, w, h); g.fillStyle = o.red ? '#c98a78' : '#d8cba6'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${i % 2 ? '90,66,30' : '255,250,230'},${R(i) * .10})`; g.fillRect(R(i + 90) * w, R(i + 190) * h, 1 + R(i) * 18, 1.4) } for (const [x, y, r] of [[w * .93, h * .9, 90], [w * .08, h * .95, 60]]) { const q = g.createRadialGradient(x, y, r * .6, x, y, r); q.addColorStop(0, 'rgba(110,70,25,.05)'); q.addColorStop(.9, 'rgba(110,70,25,.22)'); q.addColorStop(1, 'rgba(110,70,25,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2) }
@@ -453,16 +454,16 @@ function drawCard(g, w, h, n, o = {}) {
   const ink = '#27445a'; g.fillStyle = ink; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = `800 42px ${MINCHO}`; g.fillText('夜間巡回カード', 34, 48); g.textAlign = 'right'; g.font = `600 25px ${MINCHO}`; g.fillText(o.name || '当番　本城ひより', w - 34, 50); g.fillRect(28, 80, w - 56, 3);
   const cw = (w - 56) / GOAL, y0 = 92, y1 = h - 62; g.lineWidth = 2; g.strokeStyle = ink;
   for (let i = 0; i < GOAL; i++) { const x = 28 + i * cw; if (i === GOAL - 1) { g.fillStyle = 'rgba(214,140,50,.22)'; g.fillRect(x, y0, cw, y1 - y0) } g.strokeRect(x, y0, cw, y1 - y0); g.beginPath(); g.moveTo(x, y0 + 46); g.lineTo(x + cw, y0 + 46); g.stroke(); g.fillStyle = ink; g.textAlign = 'center'; g.font = `700 29px ${MINCHO}`; g.fillText(HRS[i + 1] + '時', x + cw / 2, y0 + 24) }
-  const cnt = o.erased ? o.last : n, stamp = (i, k) => { const x = 28 + (i + .5) * cw, y = (y0 + 46 + y1) / 2, s = 1 + (1 - k) * .8; g.save(); g.globalAlpha = k * .9; g.translate(x + (R(i + 5) - .5) * 10, y + (R(i + 15) - .5) * 14); g.rotate((R(i + 25) - .5) * .34); g.scale(s, s); const c = o.red ? '#7a0d08' : '#4b2f7d'; g.strokeStyle = g.fillStyle = c; g.lineWidth = 4; const r = cw * .4; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, r - 7, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r + 4, -13); g.lineTo(r - 4, -13); g.moveTo(-r + 4, 15); g.lineTo(r - 4, 15); g.stroke(); g.textAlign = 'center'; g.font = `800 24px ${GOTH}`; g.fillText(`${i + 1}:00`, 0, 2); g.font = `700 15px ${MINCHO}`; g.fillText('巡回', 0, -26); g.fillText('異常なし', 0, 28); g.globalAlpha = k * .5; g.fillStyle = '#d8cba6'; for (let j = 0; j < 26; j++) g.fillRect((R(i * 40 + j) - .5) * r * 2, (R(i * 40 + j + 20) - .5) * r * 2, 3 * R(j) + 1, 2); g.restore() };
+  const cnt = o.erased ? o.last : n, stamp = (i, k) => { const x = 28 + (i + .5) * cw, y = (y0 + 46 + y1) / 2, s = 1 + (1 - k) * .8; g.save(); g.globalAlpha = k * .9; g.translate(x + (R(i + 5) - .5) * 10, y + (R(i + 15) - .5) * 14); g.rotate((R(i + 25) - .5) * .34); g.scale(s, s); const c = o.red ? '#7a0d08' : '#4b2f7d'; g.strokeStyle = g.fillStyle = c; g.lineWidth = 4; const r = cw * .4; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, r - 7, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r + 4, -13); g.lineTo(r - 4, -13); g.moveTo(-r + 4, 15); g.lineTo(r - 4, 15); g.stroke(); g.textAlign = 'center'; g.font = `800 24px ${GOTH}`; g.fillText(`${HN(i + 1)}:00`, 0, 2); g.font = `700 15px ${MINCHO}`; g.fillText('巡回', 0, -26); g.fillText('異常なし', 0, 28); g.globalAlpha = k * .5; g.fillStyle = '#d8cba6'; for (let j = 0; j < 26; j++) g.fillRect((R(i * 40 + j) - .5) * r * 2, (R(i * 40 + j + 20) - .5) * r * 2, 3 * R(j) + 1, 2); g.restore() };
   for (let i = 0; i < cnt; i++) stamp(i, !o.erased && i === cnt - 1 ? (o.prog ?? 1) : 1);
   if (o.erased && o.wipe > 0) { const k = clamp(o.wipe * 1.4, 0, 1); g.strokeStyle = 'rgba(150,20,12,.85)'; g.lineWidth = 5; for (let i = 0; i < cnt; i++) { const p = clamp(k * cnt - i, 0, 1); if (p) { const x = 28 + i * cw + 12, yy = (y0 + 46 + y1) / 2; g.beginPath(); g.moveTo(x, yy - 14); g.lineTo(x + (cw - 24) * p, yy + 12 * p); g.moveTo(x, yy - 2); g.lineTo(x + (cw - 24) * p, yy + 24 * p); g.stroke() } } if (o.wipe >= .8) { g.save(); g.translate(w / 2, (y0 + y1) / 2 + 24); g.rotate(-.12); g.fillStyle = 'rgba(214,200,164,.82)'; g.fillRect(-176, -40, 352, 80); g.strokeStyle = g.fillStyle = '#9c1a10'; g.lineWidth = 6; g.strokeRect(-176, -40, 352, 80); g.font = `800 48px ${MINCHO}`; g.textAlign = 'center'; g.fillText('はじめから', 0, 3); g.restore() } }
   g.fillStyle = ink; g.textAlign = 'left'; g.font = `600 23px ${MINCHO}`; g.fillText(n >= GOAL ? '六時。夜間当番、終了。' : '六時の巡回まで終えたら、下番してよい。', 34, h - 30); g.restore()
 }
-function digitTex(s) { const k = 'dg' + s; return TX[k] || (TX[k] = ctex(256, 384, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#26282a'); q.addColorStop(.495, '#17191a'); q.addColorStop(.505, '#212325'); q.addColorStop(1, '#141617'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#ece8da'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${s.length > 1 ? 196 : 290}px "Helvetica Neue",Arial,sans-serif`; g.fillText(s, w / 2, h / 2 + 12); grime(g, w, h, 14, .12, '0,0,0') })) }
+function digitTex(s, wide) { const k = 'dg' + s + (wide ? 'w' : ''); return TX[k] || (TX[k] = ctex(wide ? 476 : 256, 384, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#26282a'); q.addColorStop(.495, '#17191a'); q.addColorStop(.505, '#212325'); q.addColorStop(1, '#141617'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#ece8da'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${s.length > 1 && !wide ? 196 : 290}px "Helvetica Neue",Arial,sans-serif`; g.fillText(s, w / 2, h / 2 + 12); grime(g, w, h, 14, .12, '0,0,0') })) }
 /* 1枚ずつめくれる板 */
 class Flap extends THREE.Group {
   constructor(w, h, v) { super(); this.w = w; this.h = h; this.v = v; this.q = []; this.k = -1; const mk = (top) => { const g = new THREE.PlaneGeometry(w, h / 2); g.translate(0, top ? h / 4 : -h / 4, 0); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) / 2 + (top ? .5 : 0)); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: .55, emissive: 0xffffff, emissiveIntensity: .2 })) }; this.T = mk(1); this.B = mk(0); this.A = mk(1); this.C = mk(0); this.A.position.z = this.C.position.z = .004; this.add(this.T, this.B, this.A, this.C); this.add(box(w, .004, .004, MAT.black, 0, 0, .006)); this.set(v) }
-  tx(m, s) { m.material.map = m.material.emissiveMap = digitTex(s); m.material.needsUpdate = true }
+  tx(m, s) { m.material.map = m.material.emissiveMap = digitTex(s, this.w > .2); m.material.needsUpdate = true }
   set(v) { this.v = v; this.tx(this.T, v); this.tx(this.B, v); this.A.visible = this.C.visible = false }
   to(v) { this.q.push(v) }
   tick(dt, sp = 1) { if (this.k < 0) { if (!this.q.length) return false; this.n = this.q.shift(); this.k = 0; this.tx(this.T, this.n); this.tx(this.A, this.v); this.tx(this.C, this.n); this.A.visible = true; this.C.visible = false } this.k += dt * sp; const a = this.k * Math.PI; if (this.k < .5) this.A.rotation.x = a; else { this.A.visible = false; this.C.visible = this.k < 1; this.C.rotation.x = -(Math.PI - a) } if (this.k >= 1) { this.set(this.n); this.k = -1; if (AC) { const s = spatial(1.2, -1.6); SFX.flap(s.vol, s.pan) } } return true }
@@ -474,13 +475,12 @@ function makeStation(w, cfg) {
   g.add(box(1.06, .98, .028, MAT.wood2, 0, 1.5, .012)); for (const [a, b] of [[-.49, 1.95], [.49, 1.95], [-.49, 1.05], [.49, 1.05]]) { const s = new THREE.Mesh(new THREE.SphereGeometry(.012, 12, 8), MAT.brass); s.scale.z = .5; s.position.set(a, b, .028); g.add(s) }
   /* パタパタ時計 */
   g.add(box(.7, .3, .09, MAT.caseB, 0, 1.79, .07)); g.add(box(.72, .02, .1, MAT.brass, 0, 1.945, .07)); g.add(box(.72, .02, .1, MAT.brass, 0, 1.635, .07)); g.add(plane(.64, .24, MAT.black, 0, 1.79, .1155));
-  const shown = cfg.erased ? G.lastCount : live ? cfg.count - 1 : cfg.count; const am = new THREE.Mesh(new THREE.PlaneGeometry(.1, .09), new THREE.MeshStandardMaterial({ roughness: .6, emissive: 0xffffff, emissiveIntensity: .2 })); am.material.map = am.material.emissiveMap = TX.am || (TX.am = ctex(128, 116, (q, a, b) => { q.fillStyle = '#101213'; q.fillRect(0, 0, a, b); q.fillStyle = '#d8c27a'; q.font = `800 50px ${MINCHO}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('午前', a / 2, b / 2 + 2) })); am.position.set(-.255, 1.79, .118); g.add(am);
-  const f1 = new Flap(.14, .21, String(shown)); f1.position.set(-.115, 1.79, .12); g.add(f1); const f2 = new Flap(.14, .21, '0'), f3 = new Flap(.14, .21, '0'); f2.position.set(.085, 1.79, .12); f3.position.set(.232, 1.79, .12); g.add(f2, f3); for (const y of [1.755, 1.825]) { const d = new THREE.Mesh(new THREE.CircleGeometry(.0085, 14), new THREE.MeshBasicMaterial({ color: 0xd8c27a })); d.position.set(-.014, y, .118); g.add(d) }
+  const shown = cfg.erased ? G.lastCount : live ? cfg.count - 1 : cfg.count; const f1 = new Flap(.26, .21, String(HN(shown))); f1.position.set(-.168, 1.79, .12); g.add(f1); const f2 = new Flap(.14, .21, '0'), f3 = new Flap(.14, .21, '0'); f2.position.set(.085, 1.79, .12); f3.position.set(.232, 1.79, .12); g.add(f2, f3); for (const y of [1.755, 1.825]) { const d = new THREE.Mesh(new THREE.CircleGeometry(.0085, 14), new THREE.MeshBasicMaterial({ color: 0xd8c27a })); d.position.set(-.0115, y, .118); g.add(d) }
   /* カード */
   const ct = ctex(960, 470, (q, a, b) => drawCard(q, a, b, cfg.count, o)); ct.anisotropy = 8; const card = plane(.94, .46, new THREE.MeshStandardMaterial({ map: ct, roughness: .85 }), 0, 1.33, .031); g.add(card); W.counter = card; g.add(box(.96, .02, .02, MAT.brass, 0, 1.565, .034)); g.add(box(.96, .024, .03, MAT.brass, 0, 1.095, .036)); for (const s of [-1, 1]) g.add(box(.014, .48, .02, MAT.brass, s * .476, 1.33, .034));
   /* 真鍮の灯り */
   const lm = new THREE.Mesh(new THREE.CylinderGeometry(.02, .055, .07, 20, 1, true), MAT.brass); lm.material.side = THREE.DoubleSide; lm.position.set(0, 2.08, .16); lm.rotation.x = -.35; g.add(lm); g.add(box(.012, .012, .15, MAT.brass, 0, 2.1, .08)); const bl = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe3b0 })); bl.position.set(0, 2.055, .165); g.add(bl); const wp = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.35), new THREE.MeshBasicMaterial({ map: TX.pool, color: 0xffc98a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: .2 })); wp.position.set(0, 1.62, .04); wp.renderOrder = 2; g.add(wp); const vl = new VLight(0xffcf96, .8, 2.6, 1.6); vl.position.set(0, 1.95, .42); g.add(vl);
-  W.tally = { g, card, o, f1, f2, f3, t: -1, done: !live, seq: cfg.erased ? Array.from({ length: Math.max(1, G.lastCount) }, (_, i) => String(Math.max(0, G.lastCount - 1 - i))) : [String(cfg.count)], redraw() { const c = ct.userData.canvas; drawCard(c.getContext('2d'), c.width, c.height, cfg.count, o); ct.needsUpdate = true } }
+  W.tally = { g, card, o, f1, f2, f3, t: -1, done: !live, seq: cfg.erased ? Array.from({ length: Math.max(1, G.lastCount) }, (_, i) => String(HN(Math.max(0, G.lastCount - 1 - i)))) : [String(HN(cfg.count))], redraw() { const c = ct.userData.canvas; drawCard(c.getContext('2d'), c.width, c.height, cfg.count, o); ct.needsUpdate = true } }
 }
 function updateTally(dt) {
   const T = W.tally; if (!T) return; const er = T.o.erased; const mv = T.f1.tick(dt, er ? 7 : 2.2); T.f2.tick(dt, 3); T.f3.tick(dt, 3); if (T.done) return;
@@ -782,7 +782,7 @@ function buildWorld(cfg) {
   for (let z = -5.2; z > -L; z -= 5.5) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .035, 14), MAT.white); d.position.set(0, H - .018, z); w.add(d); const s = new THREE.Mesh(new THREE.CylinderGeometry(.015, .03, .05, 8), MAT.metal); s.position.set(-.5, H - .025, z + 1.6); w.add(s) }
   /* 巡回の時計とカード（廊下に入ってすぐ右の壁） */
   makeStation(w, cfg);
-  if (!cfg.noClock) { const t = W.clockTex = clockTex(); W.hour = cfg.count; drawClock(t, cfg.count, 0); const cb = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .05, 32), MAT.dark); cb.rotation.z = Math.PI / 2; cb.position.set(-1.226, 2.02, -1.3); w.add(cb); W.clock = plane(.37, .37, new THREE.MeshLambertMaterial({ map: t, transparent: true, emissive: 0x222222, emissiveMap: t, ...DECAL }), -1.199, 2.02, -1.3, Math.PI / 2); w.add(W.clock) }
+  if (!cfg.noClock) { const t = W.clockTex = clockTex(); W.hour = cfg.count; drawClock(t, HN(cfg.count), 0); const cb = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .05, 32), MAT.dark); cb.rotation.z = Math.PI / 2; cb.position.set(-1.226, 2.02, -1.3); w.add(cb); W.clock = plane(.37, .37, new THREE.MeshLambertMaterial({ map: t, transparent: true, emissive: 0x222222, emissiveMap: t, ...DECAL }), -1.199, 2.02, -1.3, Math.PI / 2); w.add(W.clock) }
   /* 自販機（壁のくぼみの中） */
   W.vend = makeVending(0, 0, cfg.vend || 'on', cfg.vendO || {}); W.vend.g.rotation.y = -Math.PI / 2; W.vend.g.position.set(1.25 + AD - .03, 0, -4.03); w.add(W.vend.g);
   /* 非常口サイン */
@@ -1095,13 +1095,13 @@ const ANOM = [
   { id: 'umbrella', name: '濡れた傘が立てかけてある', tier: 3, setup(S) { const d = randDoor(d => d.z < -4); const x = d.x + (d.side < 0 ? .1 : -.1), z = d.z + .62; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.z = d.side < 0 ? -.18 : .18; g.add(new THREE.Mesh(new THREE.ConeGeometry(.07, .75, 8), new THREE.MeshLambertMaterial({ color: 0x1b2433 })).translateY(.45)); g.add(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .25, 6), MAT.metal).translateY(.92)); world.add(g); world.add(floorDecal(TX.blob, .45, .35, x, z, .55, 0, 0x203040)); S.x = x; S.z = z; S.t = 0 }, update(S, dt) { S.t -= dt; if (S.t <= 0 && AC) { S.t = rnd(.5, 1.2); const s = spatial(S.x, S.z); if (s.d < 5) SFX.drip(s.vol, s.pan) } } },
   { id: 'exit_red', name: '非常口の表示が赤い', tier: 2, cfg(C) { C.exitRed = true } },
   { id: 'exit_mirror', name: '非常口の表示が左右反対', tier: 3, cfg(C) { C.exitMirror = true } },
-  { id: 'clock_spin', name: '時計の針が回っている', tier: 2, setup(S) { S.m = 0 }, update(S, dt) { S.m += dt * 40; if (W.clockTex) drawClock(W.clockTex, G.count + Math.floor(S.m / 60), S.m % 60) } },
+  { id: 'clock_spin', name: '時計の針が回っている', tier: 2, setup(S) { S.m = 0 }, update(S, dt) { S.m += dt * 40; if (W.clockTex) drawClock(W.clockTex, HN(G.count) + Math.floor(S.m / 60), S.m % 60) } },
   { id: 'clock_444', name: '時計が4時44分を指している', tier: 3, setup() { if (W.clockTex) drawClock(W.clockTex, 4, 44) } },
   { id: 'clock_gone', name: '時計がない', tier: 3, cfg(C) { C.noClock = true } },
   { id: 'vend_red', name: '自販機の明かりが赤い', tier: 2, cfg(C) { C.vend = 'red' } },
   { id: 'vend_off', name: '自販機の明かりが消えている', tier: 2, cfg(C) { C.vend = 'off' } },
-  { id: 'clock_diff', name: '壁の時計とパタパタ時計の時刻が合っていない', tier: 3, setup() { if (W.clockTex) drawClock(W.clockTex, (G.count + 4) % 12, 0) } },
-  { id: 'clock_25', name: 'パタパタ時計が「9時99分」を指している', tier: 2, setup() { W.tally.done = true; W.tally.f1.set('9'); W.tally.f2.set('9'); W.tally.f3.set('9') } },
+  { id: 'clock_diff', name: '壁の時計とパタパタ時計の時刻が合っていない', tier: 3, setup() { if (W.clockTex) drawClock(W.clockTex, HN(G.count + 4), 0) } },
+  { id: 'clock_25', name: 'パタパタ時計が「25時99分」を指している', tier: 2, setup() { W.tally.done = true; W.tally.f1.set('25'); W.tally.f2.set('9'); W.tally.f3.set('9') } },
   { id: 'vm_sold', name: '自販機がすべて売り切れ', tier: 2, cfg(C) { C.vendO = { sold: 1 } } },
   { id: 'vm_name', name: '自販機の商品名がすべて「本城ひより」', tier: 2, cfg(C) { C.vendO = { mode: 'name' } } },
   { id: 'vm_price', name: '自販機の値段がすべて444円', tier: 3, cfg(C) { C.vendO = { price: 444 } } },
@@ -1214,7 +1214,7 @@ function newLoop(mode = 'start') {
   G.state = 'play'; if (mode === 'start') fadeT = 0;
   if (G.first) tip('いつもの廊下をよく覚えて。違うところがあれば引き返す。なければ奥の角を曲がる。', 7);
   else if (G.count > 0 && mode !== 'start') tip(`午前${HRS[G.count]}時`, 2.6);
-  else if (G.count === 0 && G.lastCount > 0 && mode !== 'start') tip('時計が、〇時に戻った。', 3.2);
+  else if (G.count === 0 && G.lastCount > 0 && mode !== 'start') tip('時計が、二十三時に戻った。', 3.2);
   if (G.final) { tip('午前六時。窓の外が、明るい。', 5); if (AC) setTimeout(() => SFX.chime(), 600); setTimeout(() => playVoice('v12', { wet: .15, vol: .9 }), 2500) }
   else if (G.count === 0 && G.lastCount > 0 && mode !== 'start') setTimeout(() => playVoice('v11', { wet: .15, vol: .9 }), 1800);
   G.first = false;
@@ -1259,7 +1259,7 @@ function updateDeath(dt) {
   if (t > .7 && !DA.hit) {
     DA.hit = 1; JS = { t: 0, msg: DA.msg }; if (AC) { SFX.scream(); SFX.sting(1); SFX.bang(.9) } try { navigator.vibrate && navigator.vibrate([90, 40, 200, 60, 400]) } catch (e) { }
     ambOn(false); setTimeout(() => playVoice('v05', { wet: .3 }), 1500);
-    setTimeout(() => { JS.t = -1; fade = 1; fadeT = 1; if (DA) { world.remove(DA.rm); DA.rm.skel.dispose() } DA = null; shake = 0; G.state = 'over'; $('hud').classList.remove('show'); $('overMsg').textContent = G.count ? `午前${HRS[G.count]}時まで進んでいた` : '時計は〇時のまま'; show('over') }, 4200)
+    setTimeout(() => { JS.t = -1; fade = 1; fadeT = 1; if (DA) { world.remove(DA.rm); DA.rm.skel.dispose() } DA = null; shake = 0; G.state = 'over'; $('hud').classList.remove('show'); $('overMsg').textContent = G.count ? `午前${HRS[G.count]}時まで進んでいた` : '時計は二十三時のまま'; show('over') }, 4200)
   }
 }
 function ending() {
@@ -1267,9 +1267,9 @@ function ending() {
   setTimeout(() => AC && SFX.bird(), 900); setTimeout(() => AC && SFX.bird(), 2400);
   setTimeout(() => {
     show('end'); $('endTxt').textContent = ''; storyRun('end', [
-      ['end1', ['六つめの判を押して、階段を降りた。', '踊り場の窓の外は、もう朝だった。']],
-      ['end1', ['当番室で、交代の寮監にカードを渡す。', '「十年前の冬にね。〇時すぎに、208号室の子が廊下で倒れたの」', '「当番は眠っていて、見つかったのは朝の六時。……六時間、誰も来なかった」']],
-      ['end1', ['「だから二階は、ちゃんと六回見回るまで、朝にしてくれないのよ」', '最後にすれ違ったとき、あの子は、頭を下げていた。']],
+      ['end1', ['七つめの判を押して、階段を降りた。', '踊り場の窓の外は、もう朝だった。']],
+      ['end1', ['当番室で、交代の寮監にカードを渡す。', '「十年前の冬にね。二十三時すぎに、208号室の子が廊下で倒れたの」', '「当番は眠っていて、見つかったのは朝の六時。……七時間、誰も来なかった」']],
+      ['end1', ['「だから二階は、ちゃんと七回見回るまで、朝にしてくれないのよ」', '最後にすれ違ったとき、あの子は、頭を下げていた。']],
       ['end2', ['机の引き出しに、古いメモの下書きがあった。', '『二階から降りられなくなったら』', '――見覚えのある、自分の字だった。']]], () => {
       const d = playVoice('v09', { wet: .25 });
       setTimeout(() => { const sec = ((performance.now() - G.t0) / 1000) | 0; $('endStat').innerHTML = `—— 降りられない二階　おわり ——<br><br>見つけた異変：${[...G.found].filter(id => activeAnoms().some(a => a.id === id)).length} / ${activeAnoms().length}<br>失敗：${G.fails}回　襲われた：${G.deaths}回　時間：${(sec / 60) | 0}分${sec % 60}秒`; $('bEnd').style.display = 'block' }, (d || 0) * 1000 + 800)
@@ -1476,8 +1476,8 @@ function toTitle() { titleScene(); G.state = 'title'; if (IM.title) { $('title')
 $('bStart').onclick = () => {
   initAudio(); titleMusic(false); show('story'); G.state = 'story'; storyRun('story', [
     ['story1', ['仙台・向山の学生寮、MUKAIYAMA STUDENT COURT。', '雪の夜。二階の廊下だけ、明かりがついている。']],
-    ['story2', ['夜間当番のアルバイト、本城ひより。', '仕事は、一時間ごとの見回り。', '午前〇時から、朝の六時まで。']],
-    ['story3', ['〇時の見回りを終えて、階段へ向かった。', '――角を曲がると、さっきと同じ廊下だった。', '引き返しても、同じ廊下。', '時計は、午前〇時で止まっている。']],
+    ['story2', ['夜間当番のアルバイト、本城ひより。', '仕事は、一時間ごとの見回り。', '二十三時から、朝の六時まで。']],
+    ['story3', ['二十三時の見回りを終えて、階段へ向かった。', '――角を曲がると、さっきと同じ廊下だった。', '引き返しても、同じ廊下。', '時計は、二十三時で止まっている。']],
     ['story4', ['廊下の壁に、古い紙が一枚、貼ってあった。']]], () => { show('memo'); if (AC) SFX.pen() })
 };
 $('bGo').onclick = () => { show(null); $('hud').classList.add('show'); G.count = 0; G.loops = 0; G.first = true; G.fails = 0; G.deaths = 0; G.lastCount = 0; G.seen.clear(); G.t0 = performance.now(); fade = 1; newLoop() };
